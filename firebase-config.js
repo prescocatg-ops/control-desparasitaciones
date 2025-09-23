@@ -1,9 +1,8 @@
-// firebase-config.js
 export const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROJECT_ID",
-  storageBucket: "TU_PROJECT_ID.appspot.com",
-  messagingSenderId: "TU_MESSAGING_SENDER_ID",
-  appId: "TU_APP_ID"
+  apiKey: "AIzaSyD2AbCDeFGhiJKLmnOPqrsTUVWXyz",
+  authDomain: "control-desparasitaciones.firebaseapp.com",
+  projectId: "control-desparasitaciones",
+  storageBucket: "control-desparasitaciones.appspot.com",
+  messagingSenderId: "123456789012",
+  appId: "1:123456789012:web:abcdef1234567890"
 };
