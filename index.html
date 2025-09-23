@@ -1,133 +1,29 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Control Desparasitaciones · Firebase</title>
-<style>
-  body{margin:0;font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;background:#0b1220;color:#e6ecff}
-  header,footer{padding:12px 16px;background:#0c1426;border-bottom:1px solid #1b2435}
-  main{padding:16px}
-  button{padding:8px 12px;border-radius:8px;border:1px solid #2b3a5a;background:#0b5fdc;color:#fff;cursor:pointer}
-  .muted{color:#9fb2ff}
-  .row{display:flex;gap:10px;flex-wrap:wrap}
-  .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:12px}
-  table{width:100%;border-collapse:collapse} th,td{padding:8px;border-bottom:1px solid #1f2a44}
-  .ok{color:#34d399}
-  .bad{color:#f87171}
-</style>
-</head>
-<body>
-<header>
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <div><b>Control Desparasitaciones · Firebase</b> <span class="muted">sync en la nube</span></div>
-    <div id="authArea">
-      <button id="btnLogin">Iniciar sesión con Google</button>
-      <span id="userInfo" class="muted" style="margin-left:10px"></span>
-      <button id="btnLogout" style="display:none;background:#374151;border-color:#41506e">Salir</button>
-    </div>
-  </div>
-</header>
-<main>
-  <div class="row">
-    <div class="card" style="flex:1 1 360px">
-      <h3>Métricas</h3>
-      <div>Gatas: <b id="mQueens">0</b></div>
-      <div>Machos: <b id="mMales">0</b></div>
-      <div>Camadas: <b id="mLitters">0</b></div>
-      <div>Eventos (próx 7d): <b id="mAlerts">0</b></div>
-    </div>
-    <div class="card" style="flex:1 1 560px">
-      <h3>Gatas</h3>
-      <form id="fQueen">
-        <input id="queenName" placeholder="Nombre" required />
-        <input id="queenBreed" placeholder="Raza" />
-        <select id="queenStatus"><option>idle</option><option>pregnant</option><option>lactating</option></select>
-        <button>Guardar</button>
-      </form>
-      <table>
-        <thead><tr><th>Nombre</th><th>Raza</th><th>Estado</th></tr></thead>
-        <tbody id="tblQueens"></tbody>
-      </table>
-    </div>
-  </div>
-</main>
-<footer class="muted">Firebase Firestore + Auth · Guardado por usuario</footer>
+  <!-- ... aquí va tu HTML ... -->
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-  import { getFirestore, collection, doc, setDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-  import { firebaseConfig } from "./firebase-config.js"; // CREA este archivo con tus credenciales
+  <button id="google-btn">Iniciar sesión con Google</button>
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+  <!-- Scripts -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+    import firebaseConfig from "./firebase-config.js";
 
-  const $ = (s)=>document.querySelector(s);
-  const uid = ()=> (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
 
-  // Auth UI
-  const btnLogin = $("#btnLogin"), btnLogout = $("#btnLogout"), userInfo = $("#userInfo");
-  btnLogin.onclick = async ()=>{ await signInWithPopup(auth, new GoogleAuthProvider()); };
-  btnLogout.onclick = async ()=>{ await signOut(auth); };
-
-  let currentUid = null;
-  onAuthStateChanged(auth, (user)=>{
-    if(user){
-      currentUid = user.uid;
-      btnLogin.style.display = "none";
-      btnLogout.style.display = "inline-block";
-      userInfo.textContent = user.displayName || user.email;
-      startSync(user.uid);
-    }else{
-      currentUid = null;
-      btnLogin.style.display = "inline-block";
-      btnLogout.style.display = "none";
-      userInfo.textContent = "";
-      $("#tblQueens").innerHTML = "";
-      $("#mQueens").textContent = "0";
-      $("#mMales").textContent = "0";
-      $("#mLitters").textContent = "0";
-      $("#mAlerts").textContent = "0";
-    }
-  });
-
-  // Sync en tiempo real de `queens` (puedes replicar para otras colecciones)
-  function startSync(uid){
-    const q = query(collection(db, "queens"), where("ownerUid","==", uid));
-    onSnapshot(q, (snap)=>{
-      const list = [];
-      snap.forEach(doc=> list.push(doc.data()));
-      renderQueens(list);
+    // botón login con Google
+    document.getElementById("google-btn").addEventListener("click", async () => {
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, provider);
+        alert("✅ Sesión iniciada con Google");
+      } catch (err) {
+        console.error("Error de login:", err);
+        alert("Error al iniciar sesión: " + err.code);
+      }
     });
-  }
-
-  function renderQueens(arr){
-    $("#mQueens").textContent = String(arr.length);
-    const tb = $("#tblQueens"); tb.innerHTML = "";
-    arr.forEach(q=>{
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${q.name}</td><td>${q.breed||"—"}</td><td>${q.status||"idle"}</td>`;
-      tb.appendChild(tr);
-    });
-  }
-
-  // Form crear/actualizar
-  $("#fQueen").addEventListener("submit", async (e)=>{
-    e.preventDefault();
-    if(!currentUid) return alert("Inicia sesión primero");
-    const rec = {
-      id: uid(),
-      name: $("#queenName").value.trim(),
-      breed: $("#queenBreed").value.trim(),
-      status: $("#queenStatus").value,
-      ownerUid: currentUid,
-      createdAt: Date.now()
-    };
-    await setDoc(doc(db, "queens", rec.id), rec);
-    e.target.reset();
-  });
-</script>
+  </script>
 </body>
 </html>
+
+   
